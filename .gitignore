@@ -1,0 +1,25 @@
+# Looping backup files
+*.lo1
+*.lo2
+
+# Local configuration and temporary files
+.env
+.env.*
+!.env.example
+*.tmp
+*.log
+
+# Uploaded contract documents and local data
+uploads/
+storage/
+data/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Existing duplicate previews outside the curated folders
+/LoopingImage.jpg
+/mcd-gestion-contrats.svg
