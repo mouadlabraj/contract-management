@@ -1,17 +1,15 @@
-# Gestion des contrats
+# Contract Management
 
-Projet de conception d'une application web de gestion et de suivi des contrats.
+Design files for a web application that manages and tracks company contracts.
 
-## Contenu du dépôt
+## Repository contents
 
-- `mcd/` : modèles conceptuels réalisés avec Looping. Le fichier `mcd-gestion-contrats-v2.loo` est la version de travail la plus récente ; l'autre fichier `.loo` est conservé comme version antérieure.
-- `mld/` : modèle logique relationnel dérivé du MCD.
-- `conception/` : aperçu graphique et notes de conception, notamment les cardinalités, CIF et contraintes de gestion.
+- `mcd/`: Looping conceptual data models. `mcd-gestion-contrats-v2.loo` is the latest working version; the earlier `.loo` file is kept for reference.
+- `mld/`: Relational data model derived from the MCD.
+- `conception/`: Diagram preview and design notes, including cardinalities, CIFs, and business constraints.
 
-Les cahiers des charges PDF et les autres documents personnels ne sont pas inclus.
+Source specification PDFs and personal files are not included.
 
-## Ajouter les prochains livrables
+## Adding future deliverables
 
-Place chaque nouveau fichier dans le dossier correspondant : MCD dans `mcd/`, MLD et MPD dans `mld/`, et schémas ou notes dans `conception/`.
-
-Pour l'ajouter sur GitHub depuis le site : ouvre le dépôt, choisis **Add file > Upload files**, sélectionne les nouveaux fichiers, puis valide avec un message de commit clair. Si tu utilises GitHub Desktop, les nouveaux fichiers apparaîtront comme changements à valider avec **Commit to main**, puis **Push origin**.
+Put new MCD files in `mcd/`, MLD or MPD files in `mld/`, and diagrams or notes in `conception/`. On GitHub, open the repository, select **Add file > Upload files**, choose the files, then commit with a clear message. With GitHub Desktop, commit the changes to `main`, then select **Push origin**.
