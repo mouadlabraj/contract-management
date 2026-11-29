@@ -147,4 +147,4 @@ ABONNEMENT(
 - Le MCD impose au moins une partie par contrat. Une clé étrangère seule ne garantit pas cette cardinalité minimale ; elle doit être contrôlée par l'application ou un mécanisme SQL adapté.
 - Une entreprise peut avoir plusieurs abonnements selon les cardinalités du MCD v1 ; si une seule souscription active est souhaitée, cette règle devra être ajoutée au MPD et à l'application.
 
-Ce MLD v1 est distinct du MLD v2 : il contient `ENTREPRISE`, `UTILISATEUR.id_entreprise`, `CONTRAT.id_entreprise` et `ABONNEMENT.id_entreprise`.
+Ce MLD v1 contient `ENTREPRISE`, `UTILISATEUR.id_entreprise`, `CONTRAT.id_entreprise` et `ABONNEMENT.id_entreprise`.
