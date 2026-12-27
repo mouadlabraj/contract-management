@@ -1,61 +1,46 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\HistoriqueAction;
-use App\Models\NotificationContrat;
+
 use App\Models\Contrat;
+use App\Models\NotificationContrat;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ContratController extends Controller
 {
     public function index(Request $request)
     {
-        $utilisateur = $request->user();
-        $requete = Contrat::query()
-            ->where('id_entreprise', $utilisateur->id_entreprise);
+        $user = $request->user();
+        $query = Contrat::where('id_entreprise', $user->id_entreprise);
 
-        // Employees see only the contracts assigned to them. Responsible and
-        // admin users can see their own company's contracts.
-        if ((int) $utilisateur->id_role === 2) {
-            $requete->where(function ($sousRequete) use ($utilisateur) {
-                $sousRequete->where('id_utilisateur', $utilisateur->id_utilisateur);
-                if ((bool) $utilisateur->peut_creer_contrat) {
-                    $sousRequete->orWhere('id_createur', $utilisateur->id_utilisateur);
-                }
-            });
+        // Le client ne voit que les contrats explicitement associés à son compte.
+        if ((int) $user->id_role === 1) {
+            $query->where('id_client', $user->id_utilisateur);
         }
 
-        $contrats = $requete->orderByDesc('id_contrat')->get();
+        $contrats = $query->orderByDesc('id_contrat')->get();
 
         return view('contrats.index', compact('contrats'));
     }
 
-    public function create(Request $request)
+    public function create()
     {
-        $this->verifierDroitCreation($request);
-
         $types = DB::table('type_contrat')
             ->where('actif', 1)
             ->orderBy('nom_type')
             ->get();
 
-        $utilisateurs = DB::table('utilisateur')
-            ->where('id_entreprise', $request->user()->id_entreprise)
-            ->where('id_role', 2)
-            ->where('actif', 1)
-            ->orderBy('nom')
-            ->get(['id_utilisateur', 'nom', 'prenom', 'email']);
+        $clients = $this->clientsForCompany((int) request()->user()->id_entreprise);
 
-        return view('contrats.create', compact('types', 'utilisateurs'));
+        return view('contrats.create', compact('types', 'clients'));
     }
 
     public function store(Request $request)
     {
-        $this->verifierDroitCreation($request);
-
         $donnees = $request->validate([
             'reference'   => ['required', 'string', 'max:50', 'unique:contrat,reference'],
             'titre'       => ['required', 'string', 'max:200'],
@@ -63,37 +48,23 @@ class ContratController extends Controller
             'date_debut'  => ['required', 'date'],
             'date_fin'    => ['required', 'date', 'after_or_equal:date_debut'],
             'montant'     => ['required', 'numeric', 'min:0'],
-            'id_type'     => ['required', 'integer', 'exists:type_contrat,id_type'],
-            'id_utilisateur' => ['required', 'integer', 'exists:utilisateur,id_utilisateur'],
+            'id_type' => ['required', 'integer', 'exists:type_contrat,id_type'],
+            ...$this->partyRules((int) $request->user()->id_entreprise),
         ]);
+        $this->validatePartyLink($donnees);
 
         $utilisateur = $request->user();
-
-        $employeAssigne = DB::table('utilisateur')
-            ->where('id_utilisateur', $donnees['id_utilisateur'])
-            ->where('id_entreprise', $utilisateur->id_entreprise)
-            ->where('id_role', 2)
-            ->where('actif', 1)
-            ->first();
-        abort_unless($employeAssigne, 422);
 
         abort_unless($utilisateur->id_entreprise, 403);
 
         $contrat = new Contrat($donnees);
-        $contrat->id_utilisateur = $employeAssigne->id_utilisateur;
-        $contrat->id_createur = $utilisateur->id_utilisateur;
+        $contrat->id_utilisateur = $utilisateur->id_utilisateur;
         $contrat->id_entreprise = $utilisateur->id_entreprise;
         $contrat->statut = 'BROUILLON';
+        $contrat->priorite = $donnees['priorite'];
         $contrat->date_creation = now();
         $contrat->save();
-HistoriqueAction::create([
-    'id_utilisateur' => $request->user()->id_utilisateur,
-    'action' => 'CREATION_CONTRAT',
-    'type_entite' => 'contrat',
-    'id_entite' => $contrat->id_contrat,
-    'details' => 'Création du contrat ' . $contrat->reference
-        . ' pour l’utilisateur ' . $employeAssigne->email,
-]);
+
         return redirect()
             ->route('contrats.index')
             ->with('success', 'Contrat ajouté avec succès.');
@@ -109,7 +80,9 @@ HistoriqueAction::create([
             ->orderBy('nom_type')
             ->get();
 
-        return view('contrats.edit', compact('contrat', 'types'));
+        $clients = $this->clientsForCompany((int) $request->user()->id_entreprise);
+
+        return view('contrats.edit', compact('contrat', 'types', 'clients'));
     }
 
     public function update(Request $request, int $id)
@@ -130,18 +103,14 @@ HistoriqueAction::create([
             'date_debut'  => ['required', 'date'],
             'date_fin'    => ['required', 'date', 'after_or_equal:date_debut'],
             'montant'     => ['required', 'numeric', 'min:0'],
-            'id_type'     => ['required', 'integer', 'exists:type_contrat,id_type'],
+            'id_type' => ['required', 'integer', 'exists:type_contrat,id_type'],
+            ...$this->partyRules((int) $request->user()->id_entreprise),
         ]);
+        $this->validatePartyLink($donnees);
 
         $contrat->fill($donnees);
         $contrat->save();
-HistoriqueAction::create([
-    'id_utilisateur' => $request->user()->id_utilisateur,
-    'action' => 'MODIFICATION_CONTRAT',
-    'type_entite' => 'contrat',
-    'id_entite' => $contrat->id_contrat,
-    'details' => 'Modification du contrat ' . $contrat->reference,
-]);
+
         return redirect()
             ->route('contrats.index')
             ->with('success', 'Contrat modifié avec succès.');
@@ -160,14 +129,6 @@ HistoriqueAction::create([
                 ->with('error', 'Ce contrat est lié à des données et ne peut pas être supprimé.');
         }
 
-        HistoriqueAction::create([
-            'id_utilisateur' => $request->user()->id_utilisateur,
-            'action' => 'SUPPRESSION_CONTRAT',
-            'type_entite' => 'contrat',
-            'id_entite' => $contrat->id_contrat,
-            'details' => 'Suppression du contrat ' . $contrat->reference,
-        ]);
-
         return redirect()
             ->route('contrats.index')
             ->with('success', 'Contrat supprimé avec succès.');
@@ -178,41 +139,12 @@ HistoriqueAction::create([
         $contrat = Contrat::findOrFail($id);
         $this->verifierModifiable($contrat, $request);
 
-        DB::transaction(function () use ($contrat, $request) {
-            $contrat = Contrat::where('id_contrat', $contrat->id_contrat)
-                ->where('id_entreprise', $request->user()->id_entreprise)
-                ->lockForUpdate()
-                ->firstOrFail();
-            $this->verifierModifiable($contrat, $request);
+        $contrat->statut = 'EN_ATTENTE';
+        $contrat->save();
 
-            $contrat->statut = 'EN_ATTENTE';
-            $contrat->save();
+        // Prévenir les responsables de l'entreprise
+        NotificationContrat::contratSoumis($contrat);
 
-            HistoriqueAction::create([
-                'id_utilisateur' => $request->user()->id_utilisateur,
-                'action' => 'SOUMISSION_POUR_APPROBATION',
-                'type_entite' => 'contrat',
-                'id_entite' => $contrat->id_contrat,
-                'details' => 'Envoi du contrat ' . $contrat->reference . ' pour approbation',
-            ]);
-
-            $responsables = DB::table('utilisateur')
-                ->join('role', 'role.id_role', '=', 'utilisateur.id_role')
-                ->whereRaw('LOWER(role.nom_role) = ?', ['responsable'])
-                ->where('utilisateur.id_entreprise', $contrat->id_entreprise)
-                ->where('utilisateur.actif', 1)
-                ->pluck('utilisateur.id_utilisateur');
-
-            foreach ($responsables as $idResponsable) {
-                NotificationContrat::create([
-                    'type' => 'CONTRAT_SOUMIS',
-                    'message' => 'Le contrat ' . $contrat->reference . ' attend votre validation.',
-                    'lu' => false,
-                    'id_contrat' => $contrat->id_contrat,
-                    'id_utilisateur' => $idResponsable,
-                ]);
-            }
-        });
         return redirect()
             ->route('contrats.index')
             ->with('success', 'Contrat envoyé pour approbation.');
@@ -223,24 +155,52 @@ HistoriqueAction::create([
         $estLeProprietaire =
             (int) $contrat->id_utilisateur ===
             (int) $request->user()->id_utilisateur;
-        $estLeCreateurRH = (bool) $request->user()->peut_creer_contrat
-            && (int) $contrat->id_createur === (int) $request->user()->id_utilisateur;
 
-        abort_unless($estLeProprietaire || $estLeCreateurRH, 403);
-        abort_unless(
-            (int) $contrat->id_entreprise === (int) $request->user()->id_entreprise,
-            403
-        );
+        abort_unless($estLeProprietaire, 403);
         abort_unless($contrat->statut === 'BROUILLON', 403);
     }
 
-    private function verifierDroitCreation(Request $request): void
+    private function clientsForCompany(int $entrepriseId)
     {
-        abort_unless(
-            (int) $request->user()->id_role === 2
-                && (bool) $request->user()->peut_creer_contrat,
-            403
-        );
+        return DB::table('utilisateur as u')
+            ->join('role as r', 'r.id_role', '=', 'u.id_role')
+            ->where('u.id_entreprise', $entrepriseId)
+            ->where('u.actif', 1)
+            ->where('r.nom_role', 'client')
+            ->select('u.id_utilisateur', 'u.nom', 'u.prenom', 'u.email', 'u.telephone')
+            ->orderBy('u.nom')
+            ->get();
+    }
+
+    private function partyRules(int $entrepriseId): array
+    {
+        $clientRoleIds = DB::table('role')->where('nom_role', 'client')->select('id_role');
+
+        return [
+            'type_partie' => ['required', Rule::in(['CLIENT', 'FOURNISSEUR', 'PARTENAIRE'])],
+            'partie_nom' => ['required', 'string', 'max:150'],
+            'partie_email' => ['nullable', 'email', 'max:254'],
+            'partie_telephone' => ['nullable', 'string', 'max:30'],
+            'id_client' => [
+                'nullable',
+                'integer',
+                Rule::exists('utilisateur', 'id_utilisateur')
+                    ->where(fn ($query) => $query
+                        ->where('id_entreprise', $entrepriseId)
+                        ->where('actif', 1)
+                        ->whereIn('id_role', $clientRoleIds)),
+            ],
+            'priorite' => ['required', Rule::in(['BASSE', 'MOYENNE', 'HAUTE'])],
+        ];
+    }
+
+    private function validatePartyLink(array $data): void
+    {
+        if (! empty($data['id_client']) && $data['type_partie'] !== 'CLIENT') {
+            throw ValidationException::withMessages([
+                'id_client' => 'Seul un contrat de type client peut être associé à un compte client.',
+            ]);
+        }
     }
 }
 ?>

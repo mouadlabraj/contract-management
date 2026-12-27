@@ -17,6 +17,7 @@ class User extends Authenticatable
         'nom',
         'prenom',
         'email',
+        'telephone',
         'mot_de_passe_hash',
         'langue',
     ];

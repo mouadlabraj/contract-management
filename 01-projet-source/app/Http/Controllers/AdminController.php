@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\HistoriqueAction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use App\Models\Contrat;
+use App\Models\NotificationContrat;
 
 class AdminController extends Controller
 {
@@ -32,9 +33,9 @@ class AdminController extends Controller
                 'u.nom',
                 'u.prenom',
                 'u.email',
+                'u.telephone',
                 'u.id_role',
                 'u.actif',
-                'u.peut_creer_contrat',
                 'r.nom_role'
             )
             ->orderBy('u.nom')
@@ -50,7 +51,23 @@ class AdminController extends Controller
             ->orderBy('nom_type')
             ->get();
 
-        return view('admin.index', compact('utilisateurs', 'roles', 'types'));
+        $clients = DB::table('utilisateur as u')
+            ->join('role as r', 'r.id_role', '=', 'u.id_role')
+            ->where('u.id_entreprise', $entrepriseId)
+            ->where('u.actif', 1)
+            ->where('r.nom_role', 'client')
+            ->select('u.id_utilisateur', 'u.nom', 'u.prenom', 'u.email')
+            ->orderBy('u.nom')
+            ->get();
+
+        $contrats = Contrat::where('id_entreprise', $entrepriseId)
+            ->where('type_partie', 'CLIENT')
+            ->with('client:id_utilisateur,nom,prenom,email')
+            ->orderByDesc('id_contrat')
+            ->limit(100)
+            ->get(['id_contrat', 'reference', 'titre', 'id_client', 'id_entreprise']);
+
+        return view('admin.index', compact('utilisateurs', 'roles', 'types', 'clients', 'contrats'));
     }
 
     public function storeUser(Request $request)
@@ -61,31 +78,22 @@ class AdminController extends Controller
             'nom' => ['required', 'string', 'max:100'],
             'prenom' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:254', 'unique:utilisateur,email'],
+            'telephone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8'],
             'id_role' => ['required', 'integer', 'exists:role,id_role'],
-            'peut_creer_contrat' => ['nullable', 'boolean'],
         ]);
 
-        $newUserId = DB::table('utilisateur')->insertGetId([
+        DB::table('utilisateur')->insert([
             'nom' => $data['nom'],
             'prenom' => $data['prenom'],
             'email' => $data['email'],
+            'telephone' => $data['telephone'] ?? null,
             'mot_de_passe_hash' => Hash::make($data['password']),
             'langue' => 'fr',
             'actif' => 1,
             'date_creation' => now(),
             'id_role' => $data['id_role'],
             'id_entreprise' => $entrepriseId,
-            'peut_creer_contrat' => (int) $data['id_role'] === 2
-                && (bool) ($data['peut_creer_contrat'] ?? false),
-        ], 'id_utilisateur');
-
-        HistoriqueAction::create([
-            'id_utilisateur' => $request->user()->id_utilisateur,
-            'action' => 'CREATION_UTILISATEUR',
-            'type_entite' => 'utilisateur',
-            'id_entite' => $newUserId,
-            'details' => 'Création du compte ' . $data['email'],
         ]);
 
         return redirect()->route('admin.index')
@@ -113,20 +121,19 @@ class AdminController extends Controller
                 Rule::unique('utilisateur', 'email')
                     ->ignore($id, 'id_utilisateur'),
             ],
+            'telephone' => ['nullable', 'string', 'max:30'],
             'id_role' => ['required', 'integer', 'exists:role,id_role'],
             'actif' => ['required', 'boolean'],
             'password' => ['nullable', 'string', 'min:8'],
-            'peut_creer_contrat' => ['nullable', 'boolean'],
         ]);
 
         $modifications = [
             'nom' => $data['nom'],
             'prenom' => $data['prenom'],
             'email' => $data['email'],
+            'telephone' => $data['telephone'] ?? null,
             'id_role' => $data['id_role'],
             'actif' => $data['actif'],
-            'peut_creer_contrat' => (int) $data['id_role'] === 2
-                && (bool) ($data['peut_creer_contrat'] ?? false),
         ];
 
         if (!empty($data['password'])) {
@@ -137,16 +144,6 @@ class AdminController extends Controller
             ->where('id_utilisateur', $id)
             ->where('id_entreprise', $entrepriseId)
             ->update($modifications);
-
-        HistoriqueAction::create([
-            'id_utilisateur' => $request->user()->id_utilisateur,
-            'action' => (int) $data['actif'] === 1
-                ? 'MODIFICATION_UTILISATEUR'
-                : 'DESACTIVATION_UTILISATEUR',
-            'type_entite' => 'utilisateur',
-            'id_entite' => $id,
-            'details' => 'Mise à jour du compte ' . $data['email'],
-        ]);
 
         return redirect()->route('admin.index')
             ->with('success', 'Utilisateur modifié.');
@@ -159,18 +156,10 @@ class AdminController extends Controller
             'description' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $newTypeId = DB::table('type_contrat')->insertGetId([
+        DB::table('type_contrat')->insert([
             'nom_type' => $data['nom_type'],
             'description' => $data['description'] ?? null,
             'actif' => 1,
-        ], 'id_type');
-
-        HistoriqueAction::create([
-            'id_utilisateur' => $request->user()->id_utilisateur,
-            'action' => 'CREATION_TYPE_CONTRAT',
-            'type_entite' => 'type_contrat',
-            'id_entite' => $newTypeId,
-            'details' => 'Création du type ' . $data['nom_type'],
         ]);
 
         return redirect()->route('admin.index')
@@ -194,15 +183,35 @@ class AdminController extends Controller
             ->where('id_type', $id)
             ->update($data);
 
-        HistoriqueAction::create([
-            'id_utilisateur' => $request->user()->id_utilisateur,
-            'action' => 'MODIFICATION_TYPE_CONTRAT',
-            'type_entite' => 'type_contrat',
-            'id_entite' => $id,
-            'details' => 'Mise à jour du type ' . $data['nom_type'],
-        ]);
-
         return redirect()->route('admin.index')
             ->with('success', 'Type de contrat modifié.');
+    }
+
+    public function assignClient(Request $request, int $id)
+    {
+        $entrepriseId = $this->entrepriseId($request);
+        $contrat = Contrat::where('id_entreprise', $entrepriseId)->findOrFail($id);
+        abort_unless($contrat->type_partie === 'CLIENT', 422);
+        $roleClient = DB::table('role')->where('nom_role', 'client')->value('id_role');
+
+        $data = $request->validate([
+            'id_client' => [
+                'nullable',
+                'integer',
+                Rule::exists('utilisateur', 'id_utilisateur')->where(fn ($query) => $query
+                    ->where('id_entreprise', $entrepriseId)
+                    ->where('id_role', $roleClient)
+                    ->where('actif', 1)),
+            ],
+        ]);
+
+        $contrat->id_client = $data['id_client'] ?? null;
+        $contrat->save();
+
+        if ($contrat->id_client) {
+            NotificationContrat::clientAssocie($contrat, (int) $contrat->id_client);
+        }
+
+        return redirect()->route('admin.index')->with('success', 'Client associé au contrat.');
     }
 }

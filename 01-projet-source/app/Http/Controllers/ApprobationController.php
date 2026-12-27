@@ -1,10 +1,10 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\HistoriqueAction;
-use App\Models\NotificationContrat;
+
 use App\Models\Approbation;
 use App\Models\Contrat;
+use App\Models\NotificationContrat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -28,8 +28,8 @@ class ApprobationController extends Controller
         ]);
 
         DB::transaction(function () use ($id, $request, $donnees) {
-            $contrat = Contrat::where('id_contrat', $id)
-                ->where('id_entreprise', $request->user()->id_entreprise)
+            $contrat = Contrat::where('id_entreprise', $request->user()->id_entreprise)
+                ->whereKey($id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -46,37 +46,15 @@ class ApprobationController extends Controller
             $contrat->statut = $donnees['decision'] === 'APPROUVEE'
                 ? 'ACCEPTE'
                 : 'REFUSE';
+
             $contrat->save();
 
-            $decisionTexte = $donnees['decision'] === 'APPROUVEE'
-                ? 'accepté'
-                : 'refusé';
-
-            HistoriqueAction::create([
-                'id_utilisateur' => $request->user()->id_utilisateur,
-                'action' => $donnees['decision'] === 'APPROUVEE'
-                    ? 'CONTRAT_ACCEPTE'
-                    : 'CONTRAT_REFUSE',
-                'type_entite' => 'contrat',
-                'id_entite' => $contrat->id_contrat,
-                'details' => 'Contrat ' . $contrat->reference . ' : ' . $decisionTexte,
-            ]);
-
-            $message = 'Le contrat ' . $contrat->reference . ' a été ' . $decisionTexte . '.';
-            if (!empty($donnees['commentaire'])) {
-                $message .= ' Commentaire : ' . $donnees['commentaire'];
-            }
-
-            NotificationContrat::create([
-                'type' => 'CONTRAT_DECISION',
-                'message' => $message,
-                'lu' => false,
-                'id_contrat' => $contrat->id_contrat,
-                'id_utilisateur' => $contrat->id_utilisateur,
-            ]);
+            // Prévenir le créateur du contrat
+            NotificationContrat::decision($contrat, $donnees['decision'], $donnees['commentaire'] ?? null);
         });
+
         return redirect()
-            ->route('contrats.index')
+            ->route('approbations.index')
             ->with('success', 'Décision enregistrée.');
     }
 }

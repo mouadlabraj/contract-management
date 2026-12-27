@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\HistoriqueAction;
+
 use App\Models\Contrat;
 use App\Models\DocumentContrat;
 use Illuminate\Http\Request;
@@ -22,13 +22,8 @@ class DocumentContratController extends Controller
         $utilisateur = $request->user();
 
         $contrat = Contrat::where('id_contrat', $id)
-            ->where('id_entreprise', $utilisateur->id_entreprise)
+            ->where('id_utilisateur', $utilisateur->id_utilisateur)
             ->firstOrFail();
-
-        $estProprietaire = (int) $contrat->id_utilisateur === (int) $utilisateur->id_utilisateur;
-        $estCreateurRH = (bool) $utilisateur->peut_creer_contrat
-            && (int) $contrat->id_createur === (int) $utilisateur->id_utilisateur;
-        abort_unless($estProprietaire || $estCreateurRH, 403);
 
         if ($contrat->statut !== 'BROUILLON') {
             return response()->json([
@@ -48,13 +43,7 @@ class DocumentContratController extends Controller
             'id_contrat' => $contrat->id_contrat,
             'id_utilisateur' => $utilisateur->id_utilisateur,
         ]);
-HistoriqueAction::create([
-    'id_utilisateur' => $request->user()->id_utilisateur,
-    'action' => 'AJOUT_DOCUMENT_CONTRAT',
-    'type_entite' => 'document_contrat',
-    'id_entite' => $document->id,
-    'details' => 'Ajout du fichier ' . $document->nom_original,
-]);
+
         return response()->json([
             'message' => 'Fichier ajouté avec succès.',
             'document' => $document,
@@ -70,17 +59,7 @@ HistoriqueAction::create([
     $user = $request->user();
     $contrat = $document->contrat;
 
-    abort_if(
-        (int) $user->id_entreprise !== (int) $contrat->id_entreprise,
-        403
-    );
-
-    if ((int) $user->id_role === 2) {
-        $estProprietaire = (int) $user->id_utilisateur === (int) $contrat->id_utilisateur;
-        $estCreateurRH = (bool) $user->peut_creer_contrat
-            && (int) $user->id_utilisateur === (int) $contrat->id_createur;
-        abort_unless($estProprietaire || $estCreateurRH, 403);
-    }
+    $this->authorizeContractRead($user, $contrat);
 
     abort_unless(Storage::disk('local')->exists($document->chemin), 404);
 
@@ -94,20 +73,23 @@ public function index(Request $request, int $id)
     $contrat = Contrat::where('id_contrat', $id)->firstOrFail();
     $user = $request->user();
 
-    abort_if(
-        (int) $user->id_entreprise !== (int) $contrat->id_entreprise,
-        403
-    );
-
-    if ((int) $user->id_role === 2) {
-        $estProprietaire = (int) $user->id_utilisateur === (int) $contrat->id_utilisateur;
-        $estCreateurRH = (bool) $user->peut_creer_contrat
-            && (int) $user->id_utilisateur === (int) $contrat->id_createur;
-        abort_unless($estProprietaire || $estCreateurRH, 403);
-    }
+    $this->authorizeContractRead($user, $contrat);
 
     return response()->json(
         $contrat->documents()->get(['id', 'nom_original'])
     );
+}
+
+private function authorizeContractRead($user, Contrat $contrat): void
+{
+    abort_if((int) $user->id_entreprise !== (int) $contrat->id_entreprise, 403);
+
+    if ((int) $user->id_role === 1) {
+        abort_unless((int) $contrat->id_client === (int) $user->id_utilisateur, 403);
+    } elseif ((int) $user->id_role === 2) {
+        abort_unless((int) $contrat->id_utilisateur === (int) $user->id_utilisateur, 403);
+    } else {
+        abort_unless(in_array((int) $user->id_role, [3, 4], true), 403);
+    }
 }
 }

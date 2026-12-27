@@ -20,10 +20,21 @@ class Contrat extends Model
         'date_fin',
         'montant',
         'id_type',
+        'type_partie',
+        'partie_nom',
+        'partie_email',
+        'partie_telephone',
+        'id_client',
+        'priorite',
     ];
     public function documents(): \Illuminate\Database\Eloquent\Relations\HasMany
 {
     return $this->hasMany(DocumentContrat::class, 'id_contrat', 'id_contrat');
 }
+
+    public function client(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'id_client', 'id_utilisateur');
+    }
 
 }
