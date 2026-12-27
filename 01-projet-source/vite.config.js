@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/js/contrat-edit.jsx',
                 'resources/js/approbations.jsx',
                 'resources/js/admin.jsx',
+                'resources/js/taches.jsx',
             ],
             refresh: true,
         }),

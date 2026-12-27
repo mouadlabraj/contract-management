@@ -1,104 +1,78 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { useRef, useState } from 'react';
+import mount, { csrfToken } from './shared/mount';
+import { useI18n } from './shared/i18n';
+import AppShell from './shared/AppShell';
+import { Alerts, PageHead } from './shared/ui';
+import { reducedMotion } from './shared/fx';
 
-const root = document.getElementById('approbations-app');
+/* Carte d’un contrat à valider : elle s’anime (vert / rouge) puis part avant l’envoi de la décision */
+function ApprovalCard({ c }) {
+    const { t, fmtDate, fmtAmount } = useI18n();
+    const [phase, setPhase] = useState(null); // 'ok' | 'no' | null
+    const formRef = useRef(null);
 
-if (root) {
-    const contrats = window.contratsAValider || [];
-    const erreurs = window.erreursApprobation || [];
-    const messageSucces = window.messageSucces || '';
-    const ancienCommentaire = window.ancienCommentaire || '';
-    const csrfToken =
-        document.querySelector('meta[name="csrf-token"]')?.content || '';
-
-    function ApprovalPage() {
-        return (
-            <main className="approval-page">
-                <h1>Contrats à approuver</h1>
-
-                {messageSucces && (
-                    <p className="approval-success">{messageSucces}</p>
-                )}
-
-                {erreurs.length > 0 && (
-                    <div className="approval-errors">
-                        {erreurs.map((erreur, index) => (
-                            <p key={index}>{erreur}</p>
-                        ))}
-                    </div>
-                )}
-
-                {contrats.length === 0 ? (
-                    <p>Aucun contrat en attente d’approbation.</p>
-                ) : (
-                    contrats.map((contrat) => (
-                        <section
-                            className="approval-card"
-                            key={contrat.id_contrat}
-                        >
-                            <h2>
-                                {contrat.reference} — {contrat.titre}
-                            </h2>
-
-                            <p>Date début : {contrat.date_debut}</p>
-                            <p>Date fin : {contrat.date_fin}</p>
-                            <p>
-                                Montant : {Number(contrat.montant).toFixed(2)}
-                            </p>
-                            <p>
-                                Description :{' '}
-                                {contrat.description || 'Aucune description'}
-                            </p>
-
-                            <form
-                                action={`/approbations/${contrat.id_contrat}/decision`}
-                                method="POST"
-                                className="approval-form"
-                            >
-                                <input
-                                    type="hidden"
-                                    name="_token"
-                                    value={csrfToken}
-                                />
-
-                                <label htmlFor={`commentaire-${contrat.id_contrat}`}>
-                                    Commentaire
-                                </label>
-                                <textarea
-                                    id={`commentaire-${contrat.id_contrat}`}
-                                    name="commentaire"
-                                    rows="3"
-                                    defaultValue={ancienCommentaire}
-                                />
-
-                                <div className="approval-buttons">
-                                    <button
-                                        type="submit"
-                                        name="decision"
-                                        value="APPROUVEE"
-                                        className="approve-button"
-                                    >
-                                        Approuver
-                                    </button>
-
-                                    <button
-                                        type="submit"
-                                        name="decision"
-                                        value="REFUSEE"
-                                        className="reject-button"
-                                    >
-                                        Refuser
-                                    </button>
-                                </div>
-                            </form>
-                        </section>
-                    ))
-                )}
-
-                <a href="/contrats">Retour aux contrats</a>
-            </main>
-        );
+    function onSubmit(e) {
+        if (phase || reducedMotion()) return; // laisse l’envoi normal
+        const decision = e.nativeEvent.submitter?.value;
+        if (!decision) return;
+        e.preventDefault();
+        setPhase(decision === 'APPROUVEE' ? 'ok' : 'no');
+        const form = formRef.current;
+        setTimeout(() => {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'decision';
+            hidden.value = decision;
+            form.appendChild(hidden);
+            form.submit();
+        }, 650);
     }
 
-    createRoot(root).render(<ApprovalPage />);
+    return (
+        <section className={`card${phase ? ` decided-${phase}` : ''}`}>
+            <header className="card-head">
+                <h2>{c.titre}</h2>
+                <span className="chip">{c.reference}</span>
+            </header>
+
+            <dl className="facts">
+                <div><dt>{t('form.start')}</dt><dd>{fmtDate(c.date_debut)}</dd></div>
+                <div><dt>{t('form.end')}</dt><dd>{fmtDate(c.date_fin)}</dd></div>
+                <div><dt>{t('form.amount')}</dt><dd>{fmtAmount(c.montant)}</dd></div>
+            </dl>
+            <p className="desc"><strong>{t('approvals.description')} :</strong> {c.description || t('approvals.noDescription')}</p>
+
+            <form ref={formRef} method="POST" action={`/approbations/${c.id_contrat}/decision`} className="stack-sm" onSubmit={onSubmit}>
+                <input type="hidden" name="_token" value={csrfToken()} />
+                <label htmlFor={`com-${c.id_contrat}`}>{t('approvals.comment')}</label>
+                <textarea id={`com-${c.id_contrat}`} name="commentaire" rows="3" defaultValue={window.ancienCommentaire || ''} />
+                <div className="form-actions">
+                    <button type="submit" name="decision" value="APPROUVEE" className="btn btn-success" disabled={!!phase}>{t('approvals.approve')}</button>
+                    <button type="submit" name="decision" value="REFUSEE" className="btn btn-danger" disabled={!!phase}>{t('approvals.reject')}</button>
+                </div>
+            </form>
+        </section>
+    );
 }
+
+function ApprovalPage() {
+    const { t } = useI18n();
+    const contrats = window.contratsAValider || [];
+
+    return (
+        <AppShell active="approvals" crumb={t('nav.approvals')}>
+            <PageHead title={t('approvals.title')} sub={t('approvals.sub')} />
+            <Alerts success={window.messageSucces} errors={window.erreursApprobation || []} />
+
+            {contrats.length === 0 ? (
+                <div className="card empty">{t('approvals.empty')}</div>
+            ) : (
+                <div className="stack">
+                    {contrats.map((c) => <ApprovalCard key={c.id_contrat} c={c} />)}
+                </div>
+            )}
+        </AppShell>
+    );
+}
+
+mount('approbations-app', ApprovalPage);

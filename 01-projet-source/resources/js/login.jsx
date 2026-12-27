@@ -1,54 +1,49 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
+import mount, { csrfToken } from './shared/mount';
+import { useI18n } from './shared/i18n';
+import Controls from './shared/Controls';
+import { Alerts, Field } from './shared/ui';
 
-const rootElement = document.getElementById('app');
+const root = document.getElementById('app');
 
-if (rootElement) {
-    const errors = JSON.parse(rootElement.dataset.errors || '[]');
-    const oldEmail = rootElement.dataset.oldEmail || '';
-    const csrfToken =
-        document.querySelector('meta[name="csrf-token"]')?.content || '';
+function LoginPage() {
+    const { t } = useI18n();
+    const errors = JSON.parse(root.dataset.errors || '[]');
+    const oldEmail = root.dataset.oldEmail || '';
 
-    function LoginPage() {
-        return (
-            <main className="login-page">
-                <h1>Connexion</h1>
+    return (
+        <div className="login">
+            <aside className="login-art">
+                <span className="brand-mark">{t('brand').charAt(0)}</span>
+                <h2>{t('brand')}</h2>
+                <p>{t('login.tagline')}</p>
+            </aside>
 
-                {errors.length > 0 && (
-                    <div className="login-errors">
-                        {errors.map((error, index) => (
-                            <p key={index}>{error}</p>
-                        ))}
+            <main className="login-panel">
+                <div className="login-tools"><Controls /></div>
+
+                <form method="POST" action="/login" className="login-card">
+                    <input type="hidden" name="_token" value={csrfToken()} />
+                    <h1>{t('login.title')}</h1>
+                    <p className="muted">{t('login.sub')}</p>
+                    <Alerts errors={errors} />
+
+                    <Field id="email" label={t('login.email')}>
+                        <input id="email" name="email" type="email" defaultValue={oldEmail} autoComplete="username" required />
+                    </Field>
+                    <Field id="password" label={t('login.password')}>
+                        <input id="password" name="password" type="password" autoComplete="current-password" required />
+                    </Field>
+                    <button type="submit" className="btn btn-primary btn-block">{t('login.submit')}</button>
+                    <div className="social-signin" aria-label={t('login.providersUnavailable')}>
+                        <button type="button" disabled>Google</button>
+                        <button type="button" disabled>Facebook</button>
+                        <button type="button" disabled>Microsoft</button>
                     </div>
-                )}
-
-                <form action="/login" method="POST" className="login-form">
-                    <input type="hidden" name="_token" value={csrfToken} />
-
-                    <label htmlFor="email">Adresse e-mail</label>
-                    <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        defaultValue={oldEmail}
-                        autoComplete="username"
-                        required
-                    />
-
-                    <label htmlFor="password">Mot de passe</label>
-                    <input
-                        id="password"
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        required
-                    />
-
-                    <button type="submit">Se connecter</button>
+                    <p className="muted provider-note">{t('login.providersUnavailable')}</p>
                 </form>
             </main>
-        );
-    }
-
-    createRoot(rootElement).render(<LoginPage />);
+        </div>
+    );
 }
+
+if (root) mount('app', LoginPage);
