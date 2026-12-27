@@ -3,7 +3,7 @@
 ## Role
 The backend receives requests, checks identity and role, validates data, reads and writes MySQL, then returns a Blade page or JSON.
 
-## Main folders (`01-projet-source/`)
+## Main folders (`01-source-code/`)
 | Folder | Content |
 |---|---|
 | `routes/web.php` | Every application URL and its allowed roles |

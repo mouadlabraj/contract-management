@@ -1,6 +1,6 @@
 # Conception (méthode Merise)
 
-La conception décrit l’application avant le code. Les schémas sont dans `03-conception/`.
+La conception décrit l’application avant le code. Les schémas sont dans `03-design/`.
 
 ## Les trois niveaux des données
 **1. MCD (conceptuel)** : de quoi parle-t-on ? Entités : ROLE, UTILISATEUR, CONTRAT, TYPE_CONTRAT, PARTIE, DOCUMENT, APPROBATION, NOTIFICATION. CLIENT et FOURNISSEUR héritent de PARTIE (héritage non disjoint et partiel). Un contrat peut en renouveler un autre, une seule fois. La règle RG8 interdit de décider sur un contrat que l’on a créé.

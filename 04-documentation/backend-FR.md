@@ -3,7 +3,7 @@
 ## Rôle
 Le backend reçoit les requêtes, vérifie l’identité et le rôle, valide les données, lit et écrit dans MySQL, puis renvoie une page Blade ou du JSON.
 
-## Dossiers principaux (`01-projet-source/`)
+## Dossiers principaux (`01-source-code/`)
 | Dossier | Contenu |
 |---|---|
 | `routes/web.php` | Toutes les adresses de l’application et les rôles autorisés |

@@ -1,6 +1,6 @@
 # Design (Merise method)
 
-The design describes the application before the code. The diagrams are in `03-conception/`.
+The design describes the application before the code. The diagrams are in `03-design/`.
 
 ## The three data levels
 **1. MCD (conceptual)**: what are we talking about? Entities: role, user, contract, contract type, party, document, approval, notification. Client and supplier inherit from party (overlapping, partial inheritance). A contract can renew another one, only once. Rule RG8 forbids deciding on a contract you created.

@@ -3,7 +3,7 @@
 ## Principle
 Laravel serves a Blade page (`resources/views`). It passes data to the browser, then React builds the interface. Vite compiles the files.
 
-## Pages (`01-projet-source/resources/js`)
+## Pages (`01-source-code/resources/js`)
 | File | Page |
 |---|---|
 | `login.jsx` | Sign in |

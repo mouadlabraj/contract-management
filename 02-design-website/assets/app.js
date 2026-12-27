@@ -1,5 +1,5 @@
 // Fichiers anglais disponibles dans documents/en/ (même nom que le français).
-const englishFiles = ['rapport-pfa.pdf','cahier-des-charges.pdf','dossier-complet-gestion-contrats.pdf','MCD-gestion-contrats.pdf','MLD-gestion-contrats.pdf','mpd-gestion-contrats.sql','MCT-gestion-contrats.pdf','MCTA-gestion-contrats.pdf','MOT-gestion-contrats.pdf','CVO-gestion-contrats.pdf'];
+const englishFiles = ['pfa-report.pdf','requirements-specification.pdf','dossier-complet-gestion-contrats.pdf','MCD-gestion-contrats.pdf','MLD-gestion-contrats.pdf','mpd-gestion-contrats.sql','MCT-gestion-contrats.pdf','MCTA-gestion-contrats.pdf','MOT-gestion-contrats.pdf','CVO-gestion-contrats.pdf'];
 const $ = (id) => document.getElementById(id);
 const viewer = $('viewer'), pdf = $('pdf-frame'), text = $('text-frame');
 

@@ -3,7 +3,7 @@
 ## Principe
 Laravel sert une page Blade (`resources/views`). Elle transmet les données au navigateur, puis React construit l’interface. Vite compile les fichiers.
 
-## Pages (`01-projet-source/resources/js`)
+## Pages (`01-source-code/resources/js`)
 | Fichier | Page |
 |---|---|
 | `login.jsx` | Connexion |
