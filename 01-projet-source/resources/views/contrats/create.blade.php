@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Ajouter un contrat</title>
+
+    @vite(['resources/css/app.css', 'resources/js/contrat-create.jsx'])
+</head>
+<body>
+    <script>
+        window.typesContrat = @js($types);
+        window.utilisateursContrat = @js($utilisateurs);
+        window.erreursContrat = @js($errors->toArray());
+        window.valeursAnciennes = @js(old());
+    </script>
+
+    <div id="create-contract-app"></div>
+</body>
+</html>

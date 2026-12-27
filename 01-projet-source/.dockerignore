@@ -1,0 +1,12 @@
+vendor
+node_modules
+.env
+.env.*
+!.env.example
+.git
+public/hot
+public/storage
+storage/logs
+storage/framework
+storage/app/private
+database/database.sqlite

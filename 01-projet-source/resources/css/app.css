@@ -1,0 +1,413 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    color: #1f2937;
+}
+
+.login-page {
+    max-width: 400px;
+    margin: 70px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px #00000018;
+}
+
+.login-page h1 {
+    margin-top: 0;
+}
+
+.login-form {
+    display: grid;
+    gap: 12px;
+}
+
+.login-form input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.login-form button {
+    margin-top: 8px;
+    padding: 11px;
+    border: 0;
+    border-radius: 6px;
+    background: #17365d;
+    color: white;
+    cursor: pointer;
+}
+
+.login-errors {
+    margin-bottom: 16px;
+    padding: 8px 12px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 6px;
+}
+.contracts-page {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+}
+
+.contracts-header,
+.contracts-links,
+.row-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.contracts-header {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.contracts-links form,
+.row-actions form {
+    margin: 0;
+}
+
+.button,
+.contracts-links button {
+    display: inline-block;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: #17365d;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button-secondary {
+    background: #475569 !important;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.contracts-table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    background: white;
+}
+
+.contracts-table th,
+.contracts-table td {
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+}
+
+.contracts-table th {
+    background: #17365d;
+    color: white;
+}
+
+.row-actions {
+    align-items: flex-start;
+    flex-direction: column;
+}
+
+.text-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #17365d;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.danger {
+    color: #b91c1c;
+}
+.contract-form-page {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 28px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px #00000018;
+    font-family: Arial, sans-serif;
+}
+
+.contract-form {
+    display: grid;
+    gap: 10px;
+}
+
+.contract-form input,
+.contract-form textarea,
+.contract-form select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.form-buttons {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.form-buttons button {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: #17365d;
+    color: white;
+    cursor: pointer;
+}
+
+.field-error {
+    margin: 0;
+    color: #b91c1c;
+}
+.approval-page {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+}
+
+.approval-card {
+    margin: 20px 0;
+    padding: 24px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: white;
+}
+
+.approval-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.approval-form textarea {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.approval-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.approval-buttons button {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+}
+
+.approve-button {
+    background: #15803d;
+}
+
+.reject-button {
+    background: #b91c1c;
+}
+
+.approval-success {
+    padding: 12px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.approval-errors {
+    padding: 12px;
+    background: #fee2e2;
+    color: #991b1b;
+}
+.admin-page {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+}
+
+.admin-header,
+.admin-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-header {
+    justify-content: space-between;
+}
+
+.admin-section {
+    margin: 24px 0;
+    padding: 20px;
+    background: white;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+}
+
+.admin-form input,
+.admin-form select {
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+
+.admin-permission {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #17365d;
+}
+
+.admin-permission input {
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+.admin-form .admin-permission input {
+    width: auto;
+}
+
+.admin-form button {
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 5px;
+    background: #17365d;
+    color: white;
+    cursor: pointer;
+}
+
+.admin-card {
+    margin: 12px 0;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+
+.admin-success {
+    padding: 12px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.admin-errors {
+    padding: 12px;
+    background: #fee2e2;
+    color: #991b1b;
+}
+* {
+    box-sizing: border-box;
+}
+
+.contracts-page,
+.approval-page,
+.admin-page,
+.contract-form-page {
+    width: min(1100px, calc(100% - 32px));
+    margin: 32px auto;
+}
+
+.contracts-header,
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.contracts-links,
+.approval-buttons,
+.form-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.contracts-links form {
+    margin: 0;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.contracts-table {
+    min-width: 760px;
+}
+
+.contract-form input,
+.contract-form textarea,
+.contract-form select,
+.admin-form input,
+.admin-form select,
+.approval-form textarea {
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+    .contracts-page,
+    .approval-page,
+    .admin-page,
+    .contract-form-page {
+        width: calc(100% - 24px);
+        margin: 20px auto;
+        padding: 16px;
+    }
+
+    .contracts-header,
+    .admin-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .contracts-links {
+        align-items: stretch;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .contracts-links .button,
+    .contracts-links button {
+        width: 100%;
+        text-align: center;
+    }
+
+    .admin-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-form input,
+    .admin-form select,
+    .admin-form button {
+        width: 100%;
+    }
+
+    .approval-card {
+        padding: 16px;
+    }
+}
