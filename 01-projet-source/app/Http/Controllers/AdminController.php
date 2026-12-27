@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HistoriqueAction;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -83,7 +85,7 @@ class AdminController extends Controller
             'id_role' => ['required', 'integer', 'exists:role,id_role'],
         ]);
 
-        DB::table('utilisateur')->insert([
+        $idUtilisateur = DB::table('utilisateur')->insertGetId([
             'nom' => $data['nom'],
             'prenom' => $data['prenom'],
             'email' => $data['email'],
@@ -95,6 +97,8 @@ class AdminController extends Controller
             'id_role' => $data['id_role'],
             'id_entreprise' => $entrepriseId,
         ]);
+
+        HistoriqueAction::noter('CREATION_UTILISATEUR', 'utilisateur', $idUtilisateur, 'Compte ' . $data['email']);
 
         return redirect()->route('admin.index')
             ->with('success', 'Utilisateur ajouté.');
@@ -145,6 +149,8 @@ class AdminController extends Controller
             ->where('id_entreprise', $entrepriseId)
             ->update($modifications);
 
+        HistoriqueAction::noter('MODIFICATION_UTILISATEUR', 'utilisateur', $id, 'Compte ' . $data['email']);
+
         return redirect()->route('admin.index')
             ->with('success', 'Utilisateur modifié.');
     }
@@ -156,11 +162,13 @@ class AdminController extends Controller
             'description' => ['nullable', 'string', 'max:200'],
         ]);
 
-        DB::table('type_contrat')->insert([
+        $idType = DB::table('type_contrat')->insertGetId([
             'nom_type' => $data['nom_type'],
             'description' => $data['description'] ?? null,
             'actif' => 1,
         ]);
+
+        HistoriqueAction::noter('CREATION_TYPE_CONTRAT', 'type_contrat', $idType, $data['nom_type']);
 
         return redirect()->route('admin.index')
             ->with('success', 'Type de contrat ajouté.');
@@ -182,6 +190,8 @@ class AdminController extends Controller
         DB::table('type_contrat')
             ->where('id_type', $id)
             ->update($data);
+
+        HistoriqueAction::noter('MODIFICATION_TYPE_CONTRAT', 'type_contrat', $id, $data['nom_type']);
 
         return redirect()->route('admin.index')
             ->with('success', 'Type de contrat modifié.');
@@ -211,6 +221,8 @@ class AdminController extends Controller
         if ($contrat->id_client) {
             NotificationContrat::clientAssocie($contrat, (int) $contrat->id_client);
         }
+
+        HistoriqueAction::noter('AFFECTATION_CLIENT', 'contrat', $contrat->id_contrat, 'Client du contrat ' . $contrat->reference);
 
         return redirect()->route('admin.index')->with('success', 'Client associé au contrat.');
     }

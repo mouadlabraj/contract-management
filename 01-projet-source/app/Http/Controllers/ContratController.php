@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HistoriqueAction;
+
 use App\Models\Contrat;
 use App\Models\NotificationContrat;
 use Illuminate\Database\QueryException;
@@ -64,6 +66,7 @@ class ContratController extends Controller
         $contrat->priorite = $donnees['priorite'];
         $contrat->date_creation = now();
         $contrat->save();
+        HistoriqueAction::noter('CREATION_CONTRAT', 'contrat', $contrat->id_contrat, 'Création du contrat ' . $contrat->reference);
 
         return redirect()
             ->route('contrats.index')
@@ -110,6 +113,7 @@ class ContratController extends Controller
 
         $contrat->fill($donnees);
         $contrat->save();
+        HistoriqueAction::noter('MODIFICATION_CONTRAT', 'contrat', $contrat->id_contrat, 'Modification du contrat ' . $contrat->reference);
 
         return redirect()
             ->route('contrats.index')
@@ -129,6 +133,8 @@ class ContratController extends Controller
                 ->with('error', 'Ce contrat est lié à des données et ne peut pas être supprimé.');
         }
 
+        HistoriqueAction::noter('SUPPRESSION_CONTRAT', 'contrat', $contrat->id_contrat, 'Suppression du contrat ' . $contrat->reference);
+
         return redirect()
             ->route('contrats.index')
             ->with('success', 'Contrat supprimé avec succès.');
@@ -144,6 +150,7 @@ class ContratController extends Controller
 
         // Prévenir les responsables de l'entreprise
         NotificationContrat::contratSoumis($contrat);
+        HistoriqueAction::noter('SOUMISSION_POUR_APPROBATION', 'contrat', $contrat->id_contrat, 'Envoi du contrat ' . $contrat->reference . ' pour approbation');
 
         return redirect()
             ->route('contrats.index')

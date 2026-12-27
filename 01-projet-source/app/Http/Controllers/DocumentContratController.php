@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HistoriqueAction;
+
 use App\Models\Contrat;
 use App\Models\DocumentContrat;
 use Illuminate\Http\Request;
@@ -43,6 +45,8 @@ class DocumentContratController extends Controller
             'id_contrat' => $contrat->id_contrat,
             'id_utilisateur' => $utilisateur->id_utilisateur,
         ]);
+
+        HistoriqueAction::noter('AJOUT_DOCUMENT', 'contrat', $contrat->id_contrat, 'Document ' . $document->nom_original);
 
         return response()->json([
             'message' => 'Fichier ajouté avec succès.',

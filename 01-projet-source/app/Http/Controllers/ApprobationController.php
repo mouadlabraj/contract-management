@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HistoriqueAction;
+
 use App\Models\Approbation;
 use App\Models\Contrat;
 use App\Models\NotificationContrat;
@@ -48,6 +50,8 @@ class ApprobationController extends Controller
                 : 'REFUSE';
 
             $contrat->save();
+
+            HistoriqueAction::noter('DECISION_CONTRAT', 'contrat', $contrat->id_contrat, $donnees['decision'] . ' : ' . $contrat->reference);
 
             // Prévenir le créateur du contrat
             NotificationContrat::decision($contrat, $donnees['decision'], $donnees['commentaire'] ?? null);
