@@ -58,7 +58,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'nom' => $nom,
                     'prenom' => $prenom,
-                    'mot_de_passe_hash' => Hash::make(self::DEMO_PASSWORD),
+                    'mot_de_passe_hash' => Hash::make(env('DEMO_PASSWORD', self::DEMO_PASSWORD)),
                     'langue' => 'fr',
                     'actif' => 1,
                     'id_role' => $idRole,
