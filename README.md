@@ -1,16 +1,16 @@
-# Contract Management
+# Gestion des contrats / Contract Management
 
-Design files for a web application that manages and tracks company contracts.
+**FR** : application web de gestion et de suivi des contrats (Laravel, React, MySQL).
+**EN**: web application to manage and track contracts (Laravel, React, MySQL).
 
-## Repository contents
+Site de conception / Design website: https://conceptiongestionscontrats.netlify.app/
 
-- `mcd-gestion-contrats.loo`: Looping conceptual data model (MCD).
-- `mld-gestion-contrats-v1.md`: standalone relational data model (MLD) v1 at the repository root.
-- `mpd-gestion-contrats-v1.sql`: MySQL physical data model (MPD) v1 at the repository root.
-- `conception/`: a copy of the MLD v1, a copy of the MPD v1, the MCD diagram preview, and design notes.
+| Dossier / Folder | Contenu / Content |
+|---|---|
+| `01-projet-source` | Code de l’application / Source code |
+| `02-conception-web` | Site publié sur Netlify / Netlify website |
+| `03-conception` | MCD, MLD, MPD, MCT, MCTA, MOT, CVO |
+| `04-documentation` | Backend, frontend, conception (FR + EN) |
+| `05-rapports-et-cahier-des-charges` | Rapports et cahier des charges / Reports and specification (FR + EN) |
 
-Source specification PDFs and personal files are not included.
-
-## Adding future deliverables
-
-Keep the main MCD, MLD, and MPD files at the repository root. Put copies, diagram previews, and design notes in `conception/`. On GitHub, select **Add file > Upload files**, choose the files, then commit with a clear message. With GitHub Desktop, commit the changes to `main`, then select **Push origin**.
+Installation : voir / see `04-documentation/backend-FR.md` · `backend-EN.md`.
