@@ -40,6 +40,7 @@ function LoginPage() {
                         <button type="button" disabled>Microsoft</button>
                     </div>
                     <p className="muted provider-note">{t('login.providersUnavailable')}</p>
+                    <a className="btn btn-block" href="https://mouadlabraj.github.io/contract-management/02-design-website/" target="_blank" rel="noopener noreferrer">Documentation</a>
                 </form>
             </main>
         </div>
